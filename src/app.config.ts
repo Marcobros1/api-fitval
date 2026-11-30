@@ -3,15 +3,24 @@ import {
   ValidationPipe,
   VersioningType,
 } from '@nestjs/common';
+import type { CorsOptionsDelegate } from '@nestjs/common/interfaces/external/cors-options.interface';
 import helmet from 'helmet';
 import { AbstractHttpAdapter } from '@nestjs/core';
 
 export function configureApp(app: INestApplication): void {
   // CORS: solo esta web puede usar la API desde el navegador.
   // En Render, la dirección sale de la variable CORS_ORIGIN. En tu ordenador, la de Vite.
-  app.enableCors({
-    origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
-  });
+  // Excepción: el health es público y no da datos, así que cualquier web puede leerlo
+  // (el portfolio lo usa para mostrar si la API está en línea).
+  const webOrigin = process.env.CORS_ORIGIN ?? 'http://localhost:5173';
+  const corsPerRoute: CorsOptionsDelegate<{ url?: string }> = (
+    req,
+    callback,
+  ) => {
+    const isHealth = /^\/api\/v\d+\/health(\?|$)/.test(req.url ?? '');
+    callback(null, { origin: isHealth ? '*' : webOrigin });
+  };
+  app.enableCors(corsPerRoute);
 
   app.setGlobalPrefix('api');
 
