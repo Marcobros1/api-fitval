@@ -55,7 +55,7 @@ El `.env` no se sube a GitHub. En Render las mismas variables se escriben en la 
 |---|---|
 | `DATABASE_URL` | Conexión a PostgreSQL |
 | `JWT_SECRET` | Clave con la que se firman los tokens. Debe ser distinta en cada entorno |
-| `CORS_ORIGIN` | Dirección de la web que puede usar la API desde el navegador. Por defecto, `http://localhost:5173` |
+| `CORS_ORIGIN` | Direcciones de las webs que pueden usar la API desde el navegador. Varias separadas por comas. Por defecto, `http://localhost:5173`. El portafolio (`https://marcobros1.github.io`) está permitido siempre |
 | `PORT` | Puerto de la API. Por defecto, 3000. Render lo asigna solo |
 
 ## Rutas principales

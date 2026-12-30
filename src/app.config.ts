@@ -6,12 +6,22 @@ import {
 import helmet from 'helmet';
 import { AbstractHttpAdapter } from '@nestjs/core';
 
+const PORTFOLIO_ORIGIN = 'https://marcobros1.github.io';
+const DEV_ORIGIN = 'http://localhost:5173';
+
 export function configureApp(app: INestApplication): void {
-  // CORS: solo esta web puede usar la API desde el navegador.
-  // En Render, la dirección sale de la variable CORS_ORIGIN. En tu ordenador, la de Vite.
-  app.enableCors({
-    origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
-  });
+  // CORS: el portafolio va fijo para no depender de la variable de Render.
+  const configuredOrigins = (process.env.CORS_ORIGIN ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin !== '');
+
+  const corsOrigins = [
+    ...(configuredOrigins.length > 0 ? configuredOrigins : [DEV_ORIGIN]),
+    PORTFOLIO_ORIGIN,
+  ];
+
+  app.enableCors({ origin: corsOrigins });
 
   app.setGlobalPrefix('api');
 
